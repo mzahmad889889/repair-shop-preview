@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Repair Shop Management App - Preview</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,Arial,sans-serif}
+    body{background:#f4f7fb;color:#1f2937}
+    .app{display:flex;min-height:100vh}
+    .sidebar{width:250px;background:#111827;color:#fff;padding:22px;position:fixed;top:0;bottom:0;left:0}
+    .brand{font-size:22px;font-weight:800;margin-bottom:25px;color:#38bdf8}
+    .nav button{width:100%;background:transparent;color:#d1d5db;border:0;text-align:left;padding:13px 12px;border-radius:10px;margin-bottom:8px;cursor:pointer;font-size:15px}
+    .nav button:hover,.nav button.active{background:#2563eb;color:#fff}
+    .main{margin-left:250px;width:calc(100% - 250px);padding:25px}
+    .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+    .topbar h1{font-size:26px}
+    .btn{border:0;background:#2563eb;color:#fff;padding:11px 15px;border-radius:9px;cursor:pointer;font-weight:600}
+    .btn.secondary{background:#111827}
+    .btn.green{background:#16a34a}
+    .btn.orange{background:#f97316}
+    .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
+    .card{background:#fff;padding:20px;border-radius:15px;box-shadow:0 8px 20px rgba(0,0,0,.05)}
+    .card h3{font-size:14px;color:#6b7280;margin-bottom:9px}
+    .card strong{font-size:28px}
+    .panel{background:#fff;border-radius:15px;padding:20px;box-shadow:0 8px 20px rgba(0,0,0,.05);margin-bottom:20px}
+    table{width:100%;border-collapse:collapse;margin-top:14px}
+    th,td{padding:13px;border-bottom:1px solid #e5e7eb;text-align:left;font-size:14px}
+    th{background:#f9fafb;color:#374151}
+    .status{padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;display:inline-block}
+    .checked{background:#dbeafe;color:#1d4ed8}
+    .waiting{background:#fef3c7;color:#b45309}
+    .repair{background:#ede9fe;color:#6d28d9}
+    .ready{background:#dcfce7;color:#15803d}
+    .picked{background:#e5e7eb;color:#374151}
+    .page{display:none}
+    .page.active{display:block}
+    input,select,textarea{width:100%;padding:12px;border:1px solid #d1d5db;border-radius:9px;margin-top:6px;margin-bottom:14px}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);align-items:center;justify-content:center;z-index:10}
+    .modal-box{background:#fff;width:620px;max-width:94%;border-radius:16px;padding:22px;max-height:90vh;overflow:auto}
+    .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .close{font-size:24px;background:transparent;border:0;cursor:pointer}
+    .invoice-box{border:1px solid #e5e7eb;padding:20px;border-radius:12px;background:#fafafa}
+    @media(max-width:900px){
+      .sidebar{position:relative;width:100%;height:auto}
+      .app{display:block}
+      .main{margin-left:0;width:100%}
+      .cards{grid-template-columns:1fr 1fr}
+      .grid2{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">RepairPro Preview</div>
+    <div class="nav">
+      <button class="active" onclick="showPage('dashboard',this)">Dashboard</button>
+      <button onclick="showPage('tickets',this)">Repair Tickets</button>
+      <button onclick="showPage('customers',this)">Customers</button>
+      <button onclick="showPage('inventory',this)">Inventory</button>
+      <button onclick="showPage('invoices',this)">Invoices</button>
+      <button onclick="showPage('employees',this)">Employees</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <h1 id="pageTitle">Dashboard</h1>
+      <button class="btn" onclick="openModal('ticketModal')">+ Create Repair Ticket</button>
+    </div>
+
+    <section id="dashboard" class="page active">
+      <div class="cards">
+        <div class="card"><h3>Total Tickets</h3><strong id="totalTickets">4</strong></div>
+        <div class="card"><h3>Waiting Parts</h3><strong>1</strong></div>
+        <div class="card"><h3>Ready Pickup</h3><strong>1</strong></div>
+        <div class="card"><h3>Today Revenue</h3><strong>$420</strong></div>
+      </div>
+      <div class="panel">
+        <h2>Recent Repair Tickets</h2>
+        <table id="recentTable"></table>
+      </div>
+    </section>
+
+    <section id="tickets" class="page">
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;gap:10px;align-items:center">
+          <h2>Repair Tickets</h2>
+          <input style="max-width:280px" onkeyup="searchTickets(this.value)" placeholder="Search by customer phone..." />
+        </div>
+        <table id="ticketTable"></table>
+      </div>
+    </section>
+
+    <section id="customers" class="page">
+      <div class="panel">
+        <h2>Customer List</h2>
+        <table>
+          <tr><th>Name</th><th>Phone</th><th>Total Repairs</th><th>Last Device</th></tr>
+          <tr><td>Ali Khan</td><td>0300-1234567</td><td>2</td><td>iPhone 13</td></tr>
+          <tr><td>Sarah Ahmed</td><td>0312-7778889</td><td>1</td><td>Samsung S22</td></tr>
+          <tr><td>John Carter</td><td>555-9012</td><td>1</td><td>MacBook Pro</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section id="inventory" class="page">
+      <div class="panel">
+        <h2>Parts Inventory</h2>
+        <table>
+          <tr><th>Part</th><th>SKU</th><th>Stock</th><th>Alert</th><th>Cost</th></tr>
+          <tr><td>iPhone 13 Screen</td><td>IP13-SCR</td><td>5</td><td><span class="status ready">OK</span></td><td>$85</td></tr>
+          <tr><td>Samsung S22 Battery</td><td>S22-BAT</td><td>1</td><td><span class="status waiting">Low Stock</span></td><td>$35</td></tr>
+          <tr><td>Charging Port Type-C</td><td>USB-C-PORT</td><td>12</td><td><span class="status ready">OK</span></td><td>$8</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section id="invoices" class="page">
+      <div class="panel">
+        <h2>Invoice / Receipt</h2>
+        <div class="invoice-box" id="invoicePreview">
+          <h2>RepairPro</h2>
+          <p><b>Invoice #:</b> INV-1001</p>
+          <p><b>Customer:</b> Ali Khan</p>
+          <p><b>Device:</b> iPhone 13</p>
+          <p><b>Issue:</b> Screen replacement</p>
+          <hr style="margin:15px 0">
+          <p><b>Total:</b> $180</p>
+          <p><b>Deposit:</b> $50</p>
+          <p><b>Balance:</b> $130</p>
+          <br>
+          <button class="btn secondary" onclick="window.print()">Print Invoice</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="employees" class="page">
+      <div class="panel">
+        <h2>Employee Management</h2>
+        <table>
+          <tr><th>Name</th><th>Role</th><th>Assigned Tickets</th><th>Permission</th></tr>
+          <tr><td>Usman</td><td>Technician</td><td>2</td><td>Repair Tickets</td></tr>
+          <tr><td>Ayesha</td><td>Manager</td><td>All</td><td>Full Access</td></tr>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal" id="ticketModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2>Create Repair Ticket</h2>
+      <button class="close" onclick="closeModal('ticketModal')">&times;</button>
+    </div>
+    <div class="grid2">
+      <div><label>Customer Name</label><input id="cName" placeholder="Customer name"></div>
+      <div><label>Phone Number</label><input id="cPhone" placeholder="Phone number"></div>
+      <div><label>Device Model</label><input id="device" placeholder="iPhone 13 / Samsung S22"></div>
+      <div><label>Employee Assigned</label><select id="employee"><option>Usman</option><option>Ayesha</option></select></div>
+      <div><label>Repair Status</label><select id="status"><option>Checked In</option><option>Waiting Parts</option><option>In Repair</option><option>Ready</option><option>Picked Up</option></select></div>
+      <div><label>Total Price</label><input id="price" type="number" placeholder="180"></div>
+      <div><label>Deposit</label><input id="deposit" type="number" placeholder="50"></div>
+      <div><label>Repair Issue</label><input id="issue" placeholder="Screen replacement"></div>
+    </div>
+    <button class="btn green" onclick="addTicket()">Save Ticket</button>
+  </div>
+</div>
+
+<script>
+let tickets = [
+  {name:'Ali Khan',phone:'0300-1234567',device:'iPhone 13',issue:'Screen replacement',status:'Checked In',price:180,deposit:50,employee:'Usman'},
+  {name:'Sarah Ahmed',phone:'0312-7778889',device:'Samsung S22',issue:'Battery problem',status:'Waiting Parts',price:90,deposit:30,employee:'Usman'},
+  {name:'John Carter',phone:'555-9012',device:'MacBook Pro',issue:'Keyboard issue',status:'In Repair',price:250,deposit:100,employee:'Ayesha'},
+  {name:'Bilal Shah',phone:'0345-8882222',device:'iPhone X',issue:'Charging port',status:'Ready',price:70,deposit:70,employee:'Usman'}
+];
+
+function statusClass(s){
+  return s==='Checked In'?'checked':s==='Waiting Parts'?'waiting':s==='In Repair'?'repair':s==='Ready'?'ready':'picked';
+}
+function renderTables(list=tickets){
+  const head = '<tr><th>Customer</th><th>Phone</th><th>Device</th><th>Issue</th><th>Status</th><th>Price</th><th>Deposit</th><th>Balance</th><th>Employee</th><th>Action</th></tr>';
+  const rows = list.map((t,i)=>`<tr>
+    <td>${t.name}</td><td>${t.phone}</td><td>${t.device}</td><td>${t.issue}</td>
+    <td><span class="status ${statusClass(t.status)}">${t.status}</span></td>
+    <td>$${t.price}</td><td>$${t.deposit}</td><td>$${t.price-t.deposit}</td><td>${t.employee}</td>
+    <td><button class="btn orange" onclick="nextStatus(${i})">Update</button></td>
+  </tr>`).join('');
+  document.getElementById('ticketTable').innerHTML = head + rows;
+  document.getElementById('recentTable').innerHTML = head + rows;
+  document.getElementById('totalTickets').innerText = tickets.length;
+}
+function showPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('pageTitle').innerText = btn.innerText;
+}
+function openModal(id){document.getElementById(id).style.display='flex'}
+function closeModal(id){document.getElementById(id).style.display='none'}
+function addTicket(){
+  const price = parseFloat(document.getElementById('price').value || 0);
+  const deposit = parseFloat(document.getElementById('deposit').value || 0);
+  tickets.unshift({
+    name:document.getElementById('cName').value || 'New Customer',
+    phone:document.getElementById('cPhone').value || '0000',
+    device:document.getElementById('device').value || 'Device',
+    issue:document.getElementById('issue').value || 'Repair issue',
+    status:document.getElementById('status').value,
+    price, deposit,
+    employee:document.getElementById('employee').value
+  });
+  renderTables();
+  closeModal('ticketModal');
+}
+function nextStatus(i){
+  const flow = ['Checked In','Waiting Parts','In Repair','Ready','Picked Up'];
+  const current = flow.indexOf(tickets[i].status);
+  tickets[i].status = flow[(current+1)%flow.length];
+  renderTables();
+}
+function searchTickets(q){
+  q = q.toLowerCase();
+  renderTables(tickets.filter(t=>t.phone.toLowerCase().includes(q) || t.name.toLowerCase().includes(q)));
+}
+renderTables();
+</script>
+</body>
+</html>
